@@ -66,9 +66,13 @@ attack_state.gd
 
       hurt_state.gd
 
+game_manager.gd       # autoload: stocks, spawns, KO/respawn/winner
+
 levels/
 
-level_01.tscn
+level_01.tscn / .gd  # stage + registers fighters with GameManager
+
+blast_zone.gd        # Area2D border, body_entered -> fighter.ko()
 
 assets/
 
@@ -120,23 +124,63 @@ node on the fighter.
 ### Combat (Smash model)
 - **Hurtbox** (Area2D): region where a fighter CAN be hit. Always on.
   Layer = `hurtbox`, mask = empty (it's passive, it doesn't scan).
-- **Hitbox** (Area2D): region that DEALS a hit. Disabled by default; switched on
-  ONLY during the attack's active frames (currently the whole attack animation —
-  to be narrowed to active frames later). Layer = `hitbox`, mask = `hurtbox`.
-- `hitbox.gd` listens for `area_entered`, finds the overlapped hurtbox's parent,
-  skips self (`owner`), and calls `take_hit()` on the target via duck-typing
-  (doesn't care what the target is, only that it can be hit).
-- The hitbox sits in front of the fighter and must mirror when he turns —
-  `player.face(facing_left)` flips BOTH the sprite (`flip_h`) and the hitbox
-  x-position. States must call `player.face(...)`, never set `flip_h` directly.
+- **Hitbox** (Area2D): region that DEALS a hit. Shape `disabled` by default;
+  un-disabled only during the swing. `monitoring` stays ON always so
+  `get_overlapping_areas()` is fresh and `area_entered` fires reliably; the
+  SHAPE is what gets gated. Layer = `hitbox`, mask = `hurtbox`.
+- `hitbox.gd` listens for `area_entered` AND scans existing overlaps on
+  `activate()` (a fresh enter won't fire for a target already inside). It finds
+  the hurtbox's parent, skips self (`owner`) and anything in `_already_hit`
+  (one hit per swing), then calls `take_hit()` via duck-typing.
+- `attack_state` calls `hitbox.activate()` / `deactivate()` and
+  `hitbox.configure(damage, angle)` per swing — the hitbox owns its activation.
+- The hitbox sits in front of the fighter and mirrors when he turns —
+  `player.face(facing_left)` flips the sprite (`flip_h`) and the hitbox shape's
+  x. `player.aim_hitbox(pos)` repositions it per attack (and stores the magnitude
+  so `face()` keeps mirroring correctly). States call these, never `flip_h`
+  directly. The stored offset lives on the Hitbox's CHILD CollisionShape2D, NOT
+  the Hitbox Area2D (the Area2D position is 0 — nothing to mirror there).
+
+### Damage, knockback, hitstun (the Smash feel)
+- Each fighter has `damage_percent` (starts 0) shown via a `PercentLabel` above
+  the head (white → red as it climbs, `_update_percent_label()`).
+- `take_hit(amount, from, angle_deg, kb_base, kb_scale)`: adds damage, computes
+  `power = kb_base + percent * kb_scale`, and launches along a FIXED move angle
+  (Smash convention: 0 = forward/away, 90 = straight up, -90 = down spike),
+  mirrored by which side the victim is on. Small base + per-% scaling = low %
+  barely pushes (combos), high % launches (KO).
+- **Hitstun** is decoupled from knockback: `HITSTUN_BASE + percent *
+  HITSTUN_PER_PERCENT`. `hurt_state` is TIMER-driven (counts `hitstun` down),
+  not animation-driven — this is what locks you out and enables combos. The
+  attack animation `speed` is tuned so the attacker recovers before low-%
+  hitstun ends (the combo window).
+- **Moveset** is data in `attack_state.ATTACKS`: 6 variants chosen by aim axis
+  (`get_vertical_axis()`) + grounded/air — neutral/up/down tilts and nair/uair/
+  dair(spike). Each entry = hitbox pos + launch angle + damage. One animation
+  for now; swap real art per move later. Grounded attacks zero horizontal
+  velocity; aerials keep momentum (drift).
+
+### Match flow (blast zones + stocks)
+- **GameManager** (autoload, `scenes/game_manager.gd`): owns stocks + spawn
+  point per fighter. `register(fighter, stocks)` captures spawn; `on_ko(fighter)`
+  decrements → `respawn()` if stocks remain, else `eliminate()` + winner check.
+  Emits `match_over(winner)`. Match state lives here, NOT on fighters.
+- **Blast zones** (`scenes/levels/blast_zone.gd`): 4 Area2D borders on the LEVEL
+  ringing the stage, `collision_mask = fighter layer`. `body_entered` →
+  `fighter.ko()`. Tunable visually in the editor.
+- Fighter: `ko()` (with `_ko_locked` guard vs double-count), `respawn(pos)`
+  (resets pos/velocity/hitstun/% and drops in via fall), `eliminate()` (hide +
+  freeze + disable body collision, deferred).
 
 ### Collision layers (Project Settings → Layer Names → 2D Physics)
-1 = world (tiles)  ·  2 = hurtbox  ·  3 = hitbox
-Fighters currently collide on the world layer; eventually they'll pass through
-each other and only boxes will register contact.
+1 = world (tiles)  ·  2 = hurtbox  ·  3 = hitbox  ·  4 = fighter
+Fighter BODY = layer `fighter` (value 8), mask `world` (value 1) — fighters pass
+THROUGH each other but stand on tiles. Blast zone Area2Ds mask `fighter` (8) to
+detect a body crossing.
 
 ## Input Map actions (Project Settings → Input Map)
-- `move_left` (A + Left), `move_right` (D + Right), `jump` (Space), `attack` (J).
+- `move_left` (A), `move_right` (D), `jump` (W), `attack` (J).
+- `aim_up` (Up arrow), `aim_down` (Down arrow) — pick directional attacks.
 - Always reference these, never raw keycodes.
 
 ## Animations (AnimatedSprite2D SpriteFrames)
@@ -161,25 +205,16 @@ each other and only boxes will register contact.
   re-instance if the scene didn't propagate.
 
 ## Roadmap (so you know where this is heading)
-1. [in progress] Attack + Hitbox/Hurtbox + Hurt reaction.
-2. Damage percent that accumulates per fighter.
-3. Knockback that scales with accumulated percent.
-4. Off-stage blast zones + respawn (this is where code-spawning fighters via
-   preload/instantiate comes in).
-5. Stocks/lives, then a stats Resource per character + a real 2nd character.
-6. Local multiplayer (device/keyboard split), then networked multiplayer.
+1. [done] Attack + Hitbox/Hurtbox + Hurt reaction.
+2. [done] Damage percent that accumulates per fighter (+ on-screen label).
+3. [done] Knockback that scales with percent (fixed launch angles) + hitstun/combos.
+4. [done] Directional attacks (tilts + aerials), attack priority from any state.
+5. [done] Blast zones + stocks + respawn + winner check (GameManager autoload).
+6. [next] See `milestones.md` — stock HUD, i-frames, camera, menu, Steam, etc.
+7. Stats Resource per character + a real 2nd character.
+8. Local multiplayer (device/keyboard split), then networked multiplayer.
 
-## Current bugs to fix
-1. **Hitbox doesn't flip sides when the fighter turns.** Suspect the states still
-   set `player.sprite.flip_h = ...` directly instead of calling `player.face(...)`,
-   or `player.gd` is missing the `face()` helper / stored hitbox offset, or the
-   Hitbox node's resting x-position is 0 (nothing to mirror).
-2. **Hitting the dummy does nothing.** The chain
-   hitbox-goes-live → overlaps-hurtbox → `area_entered` → `take_hit()` →
-   transition to `hurt` is broken somewhere. Check: hitbox shape actually
-   un-disables during the swing and overlaps; `hitbox.gd` is attached; layers/
-   masks are correct; the dummy instance actually HAS a Hurtbox child;
-   `take_hit()` exists on player.gd and a `Hurt` state node exists.
+See **`milestones.md`** for the live backlog and the handoff notes.
 
 When debugging combat, read `player.tscn` directly (it's text) to verify the
 node tree, attached scripts, collision layer/mask bits, and the Hitbox's
