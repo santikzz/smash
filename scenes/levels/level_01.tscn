@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://d1o2ce7tc1y4b" path="res://scenes/levels/camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" uid="uid://dpm4xk2n8v6qa" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
 [ext_resource type="PackedScene" uid="uid://den4sx7p2v9ka" path="res://scenes/ui/end_screen.tscn" id="7_end"]
+[ext_resource type="Resource" path="res://characters/soldier.tres" id="8_soldier"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uvc87"]
 texture = ExtResource("1_2djvx")
@@ -305,11 +306,13 @@ script = ExtResource("5_cam")
 
 [node name="Player" parent="." unique_id=645514394 instance=ExtResource("2_i2aat")]
 position = Vector2(552, 537)
+stats = ExtResource("8_soldier")
 
 [node name="Player2" parent="." unique_id=1082402923 instance=ExtResource("2_i2aat")]
 position = Vector2(734, 536)
 slide_on_ceiling = false
 input_source = 1
+stats = ExtResource("8_soldier")
 
 [node name="BlastZones" type="Node2D" parent="." unique_id=150238780]
 position = Vector2(66, 61)

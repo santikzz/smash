@@ -1,16 +1,5 @@
 extends PlayerState
 
-# moveset data: hitbox position (pre-flip), launch angle in smash convention
-# (0 = forward, 90 = straight up, -90 = down spike), and damage.
-const ATTACKS := {
-	"neutral": {"pos": Vector2(9, 14.0), "angle": 45.0, "damage": 6.0},
-	"up": {"pos": Vector2(3, -4.0), "angle": 80.0, "damage": 7.0},
-	"down": {"pos": Vector2(10, 24.0), "angle": 20.0, "damage": 5.0},
-	"nair": {"pos": Vector2(9, 14.0), "angle": 45.0, "damage": 6.0},
-	"uair": {"pos": Vector2(3, -4.0), "angle": 90.0, "damage": 7.0},
-	"dair": {"pos": Vector2(4, 28.0), "angle": -90.0, "damage": 9.0},
-}
-
 var finished: bool = false
 
 func enter() -> void:
@@ -18,10 +7,13 @@ func enter() -> void:
 	var grounded := player.is_on_floor()
 	if grounded:
 		player.velocity.x = 0
-	var data: Dictionary = ATTACKS[_pick_attack(grounded)]
-	player.aim_hitbox(data.pos)
-	player.hitbox.configure(data.damage, data.angle)
-	player.sprite.play("attack")
+	var move := _pick_move(grounded)
+	if move == null:
+		state_machine.transition_to("idle" if grounded else "fall")
+		return
+	player.aim_hitbox(move.hitbox_pos)
+	player.hitbox.configure(move.damage, move.angle, move.kb_base, move.kb_scale)
+	player.sprite.play(move.animation)
 	player.hitbox.activate()
 	player.sprite.animation_finished.connect(_on_finished, CONNECT_ONE_SHOT)
 
@@ -37,13 +29,36 @@ func physics_update(_delta: float) -> void:
 		return
 	state_machine.transition_to("idle")
 
-func _pick_attack(grounded: bool) -> String:
+func _pick_move(grounded: bool) -> MoveData:
+	if player.stats == null:
+		return null
+	var moves: Dictionary = player.stats.moves
+	var key := _pick_key(grounded)
+	if moves.has(key):
+		return moves[key]
+	# fall back to the neutral option so partial movesets still swing
+	var neutral := "jab" if grounded else "nair"
+	return moves.get(neutral)
+
+func _pick_key(grounded: bool) -> String:
 	var vertical: float = player.input.get_vertical_axis()
+	var horizontal: float = player.input.get_move_axis()
+	if grounded:
+		if vertical < 0:
+			return "utilt"
+		if vertical > 0:
+			return "dtilt"
+		if horizontal != 0:
+			return "ftilt"
+		return "jab"
 	if vertical < 0:
-		return "up" if grounded else "uair"
+		return "uair"
 	if vertical > 0:
-		return "down" if grounded else "dair"
-	return "neutral" if grounded else "nair"
+		return "dair"
+	if horizontal != 0:
+		var facing := -1.0 if player.sprite.flip_h else 1.0
+		return "fair" if signf(horizontal) == facing else "bair"
+	return "nair"
 
 func _on_finished() -> void:
 	finished = true

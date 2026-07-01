@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="FighterStats" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/player/stats/fighter_stats.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/player/stats/move_data.gd" id="2"]
+
+[sub_resource type="Resource" id="jab"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(9, 14)
+damage = 8.0
+angle = 45.0
+kb_base = 50.0
+kb_scale = 6.0
+
+[sub_resource type="Resource" id="ftilt"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(13, 8)
+damage = 12.0
+angle = 25.0
+kb_base = 60.0
+kb_scale = 7.0
+
+[sub_resource type="Resource" id="utilt"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(3, -4)
+damage = 10.0
+angle = 80.0
+kb_base = 52.0
+kb_scale = 6.5
+
+[sub_resource type="Resource" id="dtilt"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(10, 24)
+damage = 8.0
+angle = 18.0
+kb_base = 50.0
+kb_scale = 6.0
+
+[sub_resource type="Resource" id="nair"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(9, 14)
+damage = 9.0
+angle = 45.0
+kb_base = 50.0
+kb_scale = 6.0
+
+[sub_resource type="Resource" id="fair"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(11, 8)
+damage = 11.0
+angle = 35.0
+kb_base = 58.0
+kb_scale = 7.0
+
+[sub_resource type="Resource" id="bair"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(-11, 8)
+damage = 12.0
+angle = 35.0
+kb_base = 62.0
+kb_scale = 7.5
+
+[sub_resource type="Resource" id="uair"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(3, -4)
+damage = 10.0
+angle = 90.0
+kb_base = 55.0
+kb_scale = 6.5
+
+[sub_resource type="Resource" id="dair"]
+script = ExtResource("2")
+animation = "attack"
+hitbox_pos = Vector2(4, 28)
+damage = 13.0
+angle = -90.0
+kb_base = 58.0
+kb_scale = 6.0
+
+[resource]
+script = ExtResource("1")
+display_name = "Heavy"
+tint = Color(1, 0.5, 0.5, 1)
+speed = 110.0
+jump_velocity = -280.0
+max_jumps = 2
+weight = 135.0
+moves = {
+"bair": SubResource("bair"),
+"dair": SubResource("dair"),
+"dtilt": SubResource("dtilt"),
+"fair": SubResource("fair"),
+"ftilt": SubResource("ftilt"),
+"jab": SubResource("jab"),
+"nair": SubResource("nair"),
+"uair": SubResource("uair"),
+"utilt": SubResource("utilt")
+}

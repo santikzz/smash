@@ -9,7 +9,7 @@ func _ready() -> void:
 	margin.add_theme_constant_override("margin_top", 8)
 	add_child(margin)
 	_container = HBoxContainer.new()
-	_container.add_theme_constant_override("separation", 24)
+	_container.add_theme_constant_override("separation", 32)
 	margin.add_child(_container)
 	GameManager.stocks_changed.connect(_on_stocks_changed)
 

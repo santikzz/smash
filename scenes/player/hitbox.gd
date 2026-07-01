@@ -13,9 +13,11 @@ var _already_hit: Array = []
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
-func configure(dmg: float, angle: float) -> void:
+func configure(dmg: float, angle: float, kb_base: float, kb_scale: float) -> void:
 	damage = dmg
 	launch_angle = angle
+	knockback_base = kb_base
+	knockback_scale = kb_scale
 
 func activate() -> void:
 	_already_hit.clear()

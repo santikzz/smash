@@ -14,6 +14,7 @@ const INVULN_GRACE: float = 0.5
 @export var max_jumps: int = 2
 @export var invuln_duration: float = 2.5
 @export var input_source: InputSource = InputSource.HUMAN
+@export var stats: FighterStats
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var state_machine: StateMachine = $StateMachine
 @onready var hitbox: Area2D = $Hitbox
@@ -22,7 +23,8 @@ const INVULN_GRACE: float = 0.5
 
 var input: FighterInput
 var jumps_left: int = 0
-var _hitbox_offset: float
+var weight: float = 100.0
+var _hitbox_pos: Vector2
 var damage_percent: float = 0.0
 var hitstun: float = 0.0
 var hitlag: float = 0.0
@@ -31,9 +33,21 @@ var _ko_locked: bool = false
 
 func _ready() -> void:
 	input = _make_input()
-	_hitbox_offset = absf(hitbox_shape.position.x)
+	_hitbox_pos = hitbox_shape.position
+	apply_stats()
 	_update_percent_label()
 	state_machine.setup(self)
+
+func apply_stats() -> void:
+	if stats == null:
+		return
+	speed = stats.speed
+	jump_velocity = stats.jump_velocity
+	max_jumps = stats.max_jumps
+	weight = stats.weight
+	sprite.modulate = stats.tint
+	if stats.frames:
+		sprite.sprite_frames = stats.frames
 
 func _physics_process(delta: float) -> void:
 	if hitlag > 0.0:
@@ -79,11 +93,15 @@ func apply_gravity(delta: float) -> void:
 
 func face(facing_left: bool) -> void:
 	sprite.flip_h = facing_left
-	hitbox_shape.position.x = -_hitbox_offset if facing_left else _hitbox_offset
+	_orient_hitbox()
 
 func aim_hitbox(pos: Vector2) -> void:
-	_hitbox_offset = absf(pos.x)
-	hitbox_shape.position = Vector2(-_hitbox_offset if sprite.flip_h else _hitbox_offset, pos.y)
+	_hitbox_pos = pos
+	_orient_hitbox()
+
+func _orient_hitbox() -> void:
+	var facing := -1.0 if sprite.flip_h else 1.0
+	hitbox_shape.position = Vector2(_hitbox_pos.x * facing, _hitbox_pos.y)
 
 func _make_input() -> FighterInput:
 	match input_source:
@@ -96,7 +114,7 @@ func take_hit(amount: float, from: Vector2, angle_deg: float, kb_base: float, kb
 	if _invuln_time > 0.0:
 		return false
 	damage_percent += amount
-	var power := kb_base + damage_percent * kb_scale
+	var power := (kb_base + damage_percent * kb_scale) * (100.0 / weight)
 	var side := signf(global_position.x - from.x)
 	if side == 0.0:
 		side = -1.0 if sprite.flip_h else 1.0
