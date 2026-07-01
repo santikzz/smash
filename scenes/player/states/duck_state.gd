@@ -1,0 +1,20 @@
+extends PlayerState
+
+func enter() -> void:
+	player.sprite.play("duck")
+	player.velocity.x = 0
+
+func physics_update(_delta: float) -> void:
+	if not player.is_on_floor():
+		state_machine.transition_to("fall")
+		return
+	if player.input.is_jump_pressed():
+		state_machine.transition_to("jump")
+		return
+	if player.input.is_attack_pressed():
+		state_machine.transition_to("attack")
+		return
+	if player.input.get_vertical_axis() <= 0.0:
+		state_machine.transition_to("idle")
+		return
+	player.velocity.x = move_toward(player.velocity.x, 0, player.speed)

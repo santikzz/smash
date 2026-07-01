@@ -1,6 +1,7 @@
 extends Node
 
 signal match_over(winner: Node)
+signal stocks_changed(fighter: Node, stocks: int)
 
 var _stocks: Dictionary = {}
 var _spawns: Dictionary = {}
@@ -12,11 +13,13 @@ func reset() -> void:
 func register(fighter: Node, stocks: int) -> void:
 	_stocks[fighter] = stocks
 	_spawns[fighter] = fighter.global_position
+	stocks_changed.emit(fighter, stocks)
 
 func on_ko(fighter: Node) -> void:
 	if not _stocks.has(fighter):
 		return
 	_stocks[fighter] -= 1
+	stocks_changed.emit(fighter, _stocks[fighter])
 	print(fighter.name, " KO  stocks left: ", _stocks[fighter])
 	if _stocks[fighter] > 0:
 		fighter.respawn(_spawns[fighter])

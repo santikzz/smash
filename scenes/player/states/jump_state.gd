@@ -2,11 +2,14 @@ extends PlayerState
 
 func enter() -> void:
 	player.sprite.play("jump")
-	player.velocity.y = player.jump_velocity
+	player.jump()
 
 func physics_update(_delta: float) -> void:
 	if player.input.is_attack_pressed():
 		state_machine.transition_to("attack")
+		return
+	if player.input.is_jump_pressed() and player.can_jump():
+		state_machine.transition_to("jump")
 		return
 	air_control()
 	if player.velocity.y >= 0:

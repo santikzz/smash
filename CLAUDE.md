@@ -66,6 +66,8 @@ attack_state.gd
 
       hurt_state.gd
 
+      duck_state.gd
+
 game_manager.gd       # autoload: stocks, spawns, KO/respawn/winner
 
 levels/
@@ -180,13 +182,17 @@ detect a body crossing.
 
 ## Input Map actions (Project Settings → Input Map)
 - `move_left` (A), `move_right` (D), `jump` (W), `attack` (J).
-- `aim_up` (Up arrow), `aim_down` (Down arrow) — pick directional attacks.
+- `aim_up` (Up arrow), `duck` (Down arrow) — pick directional attacks.
+  `duck` held (grounded, not moving) also triggers `duck` — no separate
+  crouch action.
 - Always reference these, never raw keycodes.
 
 ## Animations (AnimatedSprite2D SpriteFrames)
 - Loop ON: `idle`, `run`.
-- Loop OFF: `attack`, `hurt`, `dead`, and any one-shot you wait on with
-  `animation_finished` (loop-on here = the signal never fires = state hangs).
+- Loop OFF: `attack`, `hurt`, `dead`, `fall`, `duck`, and any one-shot you wait
+  on with `animation_finished` (loop-on here = the signal never fires = state
+  hangs). `fall`/`duck` don't wait on the signal, so their loop flag is cosmetic
+  (they play once and hold the last frame).
 - `jump` is a single placeholder frame (no jump art in the pack).
 - Source art faces RIGHT by default → `flip_h = true` means facing left.
 

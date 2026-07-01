@@ -4,11 +4,16 @@ enum InputSource { HUMAN, DUMMY }
 
 const HITSTUN_BASE: float = 0.24
 const HITSTUN_PER_PERCENT: float = 0.006
+const HITLAG_BASE: float = 0.05
+const HITLAG_PER_DAMAGE: float = 0.008
+const INVULN_BLINK: float = 0.08
+const INVULN_GRACE: float = 0.5
 
 @export var speed: float = 150.0
-@export var jump_velocity: float = -250.0
+@export var jump_velocity: float = -300.0
+@export var max_jumps: int = 2
+@export var invuln_duration: float = 2.5
 @export var input_source: InputSource = InputSource.HUMAN
-
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var state_machine: StateMachine = $StateMachine
 @onready var hitbox: Area2D = $Hitbox
@@ -16,9 +21,12 @@ const HITSTUN_PER_PERCENT: float = 0.006
 @onready var percent_label: Label = $PercentLabel
 
 var input: FighterInput
+var jumps_left: int = 0
 var _hitbox_offset: float
 var damage_percent: float = 0.0
 var hitstun: float = 0.0
+var hitlag: float = 0.0
+var _invuln_time: float = 0.0
 var _ko_locked: bool = false
 
 func _ready() -> void:
@@ -27,11 +35,43 @@ func _ready() -> void:
 	_update_percent_label()
 	state_machine.setup(self)
 
-func _physics_process(delta: float) -> void:	
+func _physics_process(delta: float) -> void:
+	if hitlag > 0.0:
+		hitlag -= delta
+		if hitlag <= 0.0:
+			sprite.speed_scale = 1.0
+		return
+	if is_on_floor():
+		jumps_left = max_jumps
 	apply_gravity(delta)
+	_tick_invuln(delta)
 	state_machine.physics_update(delta)
 	move_and_slide()
+
+func _tick_invuln(delta: float) -> void:
+	if _invuln_time <= 0.0:
+		return
+	var acting := absf(input.get_move_axis()) > 0.0 or input.is_jump_pressed() or input.is_attack_pressed()
+	if acting and _invuln_time <= invuln_duration - INVULN_GRACE:
+		_end_invuln()
+		return
+	_invuln_time -= delta
+	if _invuln_time <= 0.0:
+		_end_invuln()
+		return
+	sprite.visible = fmod(_invuln_time, INVULN_BLINK * 2.0) < INVULN_BLINK
+
+func _end_invuln() -> void:
+	_invuln_time = 0.0
+	sprite.visible = true
 	
+func jump() -> void:
+	velocity.y = jump_velocity
+	jumps_left -= 1
+
+func can_jump() -> bool:
+	return jumps_left > 0
+
 func apply_gravity(delta: float) -> void:
 	if is_on_floor():
 		return
@@ -52,7 +92,9 @@ func _make_input() -> FighterInput:
 		_:
 			return FighterInput.new()
 
-func take_hit(amount: float, from: Vector2, angle_deg: float, kb_base: float, kb_scale: float) -> void:
+func take_hit(amount: float, from: Vector2, angle_deg: float, kb_base: float, kb_scale: float) -> bool:
+	if _invuln_time > 0.0:
+		return false
 	damage_percent += amount
 	var power := kb_base + damage_percent * kb_scale
 	var side := signf(global_position.x - from.x)
@@ -61,8 +103,14 @@ func take_hit(amount: float, from: Vector2, angle_deg: float, kb_base: float, kb
 	var rad := deg_to_rad(angle_deg)
 	velocity = Vector2(cos(rad) * side, -sin(rad)) * power
 	hitstun = HITSTUN_BASE + damage_percent * HITSTUN_PER_PERCENT
+	apply_hitlag(amount)
 	_update_percent_label()
 	state_machine.transition_to("hurt")
+	return true
+
+func apply_hitlag(amount: float) -> void:
+	hitlag = HITLAG_BASE + amount * HITLAG_PER_DAMAGE
+	sprite.speed_scale = 0.0
 
 func _update_percent_label() -> void:
 	percent_label.text = str(int(round(damage_percent))) + "%"
@@ -81,6 +129,7 @@ func respawn(spawn_position: Vector2) -> void:
 	hitstun = 0.0
 	damage_percent = 0.0
 	_ko_locked = false
+	_invuln_time = invuln_duration
 	_update_percent_label()
 	state_machine.transition_to("fall")
 

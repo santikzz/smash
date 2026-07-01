@@ -35,4 +35,6 @@ func _try_hit(hurtbox: Area2D) -> void:
 		return
 	if target.has_method("take_hit"):
 		_already_hit.append(target)
-		target.take_hit(damage, global_position, launch_angle, knockback_base, knockback_scale)
+		if target.take_hit(damage, global_position, launch_angle, knockback_base, knockback_scale):
+			if owner.has_method("apply_hitlag"):
+				owner.apply_hitlag(damage)

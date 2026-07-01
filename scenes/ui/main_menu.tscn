@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dio1v3qjkg520"]
+
+[ext_resource type="Script" uid="uid://b0m0jvkv0vepi" path="res://scenes/ui/main_menu.gd" id="1_sl1te"]
+
+[node name="MainMenu" type="Control" unique_id=888178756]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sl1te")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=378851497]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -158.0
+offset_top = -93.0
+offset_right = 158.0
+offset_bottom = 93.0
+grow_horizontal = 2
+grow_vertical = 2
+accessibility_region = true
+alignment = 1
+
+[node name="Title" type="Label" parent="VBoxContainer" unique_id=920874780]
+layout_mode = 2
+text = "SmashGame Beta"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="VBoxContainer" unique_id=1449507361]
+layout_mode = 2
+text = "START"
+
+[node name="QuitButton" type="Button" parent="VBoxContainer" unique_id=1514715751]
+layout_mode = 2
+text = "QUIT"

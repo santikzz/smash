@@ -4,5 +4,8 @@ extends Node2D
 
 func _ready() -> void:
 	GameManager.reset()
-	for fighter in [$Player, $Player2]:
+	add_child(preload("res://scenes/ui/stock_hud.gd").new())
+	var fighters := [$Player, $Player2]
+	for fighter in fighters:
 		GameManager.register(fighter, stocks)
+	$Camera2D.set_targets(fighters)

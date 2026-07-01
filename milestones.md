@@ -16,34 +16,46 @@ feature is built and stable.
 ## Pending
 
 ### Gameplay feel
-- [ ] **Stock HUD** — show lives per fighter on screen (currently console-only).
-      CanvasLayer + a small control per fighter; read counts from GameManager
-      (expose a getter or a `stocks_changed` signal).
-- [ ] **Respawn i-frames** — brief invulnerability + blink on respawn (Smash
+- [x] **Double jump** — `player.max_jumps` + `jumps_left`; `player.jump()` /
+      `can_jump()`; air jump re-enters `jump_state` from jump/fall. Velocity SET
+      (not add). Same strength as ground jump for now.
+- [x] **Duck** — `duck_state.gd` (grounded, hold `duck`); plays `duck` anim,
+      freezes horizontal, jump/attack out of it. `fall_state` now plays the real
+      `fall` anim instead of the `jump` placeholder.
+- [x] **Stock HUD** — `scenes/ui/stock_hud.gd` (programmatic CanvasLayer, added
+      by `level_01.gd`). Builds a label per fighter from GameManager's
+      `stocks_changed` signal.
+- [x] **Respawn i-frames** — brief invulnerability + blink on respawn (Smash
       does this). Add an `invulnerable` flag on the fighter; `take_hit` early-
       returns while set; clear after a timer or on first action.
 - [ ] **Respawn platform** — drop-in platform you stand on for a moment, instead
       of falling straight back into the fray.
-- [ ] **Hitlag / freeze frames** — tiny pause on hit for impact (both fighters
-      freeze a few frames scaled by damage).
-- [ ] **Knockback decay / DI** — directional influence; let the victim nudge
-      their trajectory (a real Smash mechanic, optional/advanced).
+- [x] **Hitlag / freeze frames** — `player.hitlag` timer freezes physics +
+      `sprite.speed_scale` on hit; both fighters freeze, scaled by damage
+      (`HITLAG_BASE` / `HITLAG_PER_DAMAGE`). Attacker frozen via hitbox only
+      when `take_hit` reports a landed hit.
+- [~] **Knockback decay / DI** — decay done: `hurt_state.KNOCKBACK_DECAY` bleeds
+      off horizontal launch during hitstun (gravity owns vertical). DI (victim
+      nudging trajectory) still pending.
 - [ ] **Active-frame windows** — narrow the hitbox to specific frames of the
       attack anim instead of the whole animation.
 - [ ] **Shield / dodge / grab** — defensive options. Big, do after HUD + i-frames.
 
 ### Camera & stage
-- [ ] **Camera movement** — follow + zoom to frame both fighters (Smash-style
-      dynamic camera). Camera lives on the LEVEL, never the fighter (see CLAUDE
-      gotcha). Lerp position to the fighters' midpoint, zoom to fit their spread
-      with margins and clamps.
+- [x] **Camera movement** — `scenes/levels/camera.gd` on the level's `Camera2D`.
+      Lerps to the fighters' bounding-box center, zooms to fit their spread +
+      `margin`, clamped `min_zoom`..`max_zoom`. Level feeds targets via
+      `set_targets`; skips eliminated (hidden) fighters. Frame-independent
+      smoothing (`smooth_speed`). Soft-zone `deadzone` absorbs small pops (hit
+      jitter). `world_bounds` Rect2 clamps the view AND floors the zoom so it
+      never shows past the stage box — tune it in the Inspector.
 - [ ] **Multiple stages** + a stage select.
 
 ### Flow & UI
-- [ ] **Main menu** — start / character select (later) / quit. Separate scene;
+- [x] **Main menu** — start / character select (later) / quit. Separate scene;
       `change_scene_to_file` into the level. Decide where match config (stocks)
       is chosen.
-- [ ] **Pause menu** + match results screen (winner from `match_over`).
+- [x] **Pause menu** + match results screen (winner from `match_over`).
 - [ ] **Char select + a real 2nd character** — needs the stats Resource (.tres)
       split (weight/speed/jump/moveset/sprites) before a 2nd char is worth it.
 
@@ -59,7 +71,8 @@ feature is built and stable.
       input-driven first (the brain abstraction already helps here).
 
 ### Polish / tech debt
-- [ ] Replace placeholder jump frame with real jump/fall art.
+- [x] Replace placeholder jump frame with real jump/fall art (`jump`, `fall`,
+      `duck` anims now in `player.tscn` SpriteFrames).
 - [ ] SFX + hit VFX (impact spark, launch trail).
 - [ ] Tune `ATTACKS` angles/damage and `knockback_*` / `HITSTUN_*` for feel.
 - [ ] Dead fighter still has an active Hurtbox after `eliminate()` (harmless in
@@ -80,5 +93,5 @@ feature is built and stable.
   Hitbox Inspector (`knockback_base`, `knockback_scale`), `player.gd`
   (`HITSTUN_BASE`, `HITSTUN_PER_PERCENT`), level Inspector (`stocks`), and the
   blast zone rectangles (drag in editor).
-- **Suggested next step:** Stock HUD (makes matches readable) → respawn i-frames
-  → camera. Menu + Steam are bigger and can wait until the core match feels good.
+- **Suggested next step:** DI on top of the knockback decay → respawn platform →
+  main menu. Menu + Steam are bigger and can wait until the core match feels good.
