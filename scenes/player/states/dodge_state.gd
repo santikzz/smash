@@ -9,7 +9,7 @@ var _time: float = 0.0
 func enter() -> void:
 	_time = DURATION
 	player.dodge_iframes = IFRAMES
-	var dir := player.input.get_move_axis()
+	var dir: float = player.input.get_move_axis()
 	player.velocity.x = signf(dir) * ROLL_SPEED if dir != 0.0 else 0.0
 	player.sprite.play("duck")
 

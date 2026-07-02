@@ -3,8 +3,6 @@
 /assets/sprites/raw
 *.tmp
 .vscode/
-/*.md
-CLAUDE.md
 .env
 .venv
 *.pyd

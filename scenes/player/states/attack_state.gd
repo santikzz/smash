@@ -28,7 +28,7 @@ func enter() -> void:
 	var move: Dictionary = ATTACKS[_pick_key(grounded)]
 	player.aim_hitbox(move.pos)
 	player.hitbox.configure(move.damage, move.angle, move.kb_base, move.kb_scale)
-	var last := player.sprite.sprite_frames.get_frame_count("attack") - 1
+	var last: int = player.sprite.sprite_frames.get_frame_count("attack") - 1
 	var window: Vector2i = move.get("active", DEFAULT_ACTIVE)
 	_active_from = mini(window.x, last)
 	_active_to = mini(window.y, last)
@@ -39,7 +39,7 @@ func enter() -> void:
 
 func physics_update(_delta: float) -> void:
 	if not finished:
-		var f := player.sprite.frame
+		var f: int = player.sprite.frame
 		_set_hitbox(f >= _active_from and f <= _active_to)
 		return
 	_set_hitbox(false)
