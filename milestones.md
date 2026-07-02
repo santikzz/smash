@@ -24,9 +24,14 @@
 - [~] **Knockback decay / DI** - decay done: `hurt_state.KNOCKBACK_DECAY` bleeds
       off horizontal launch during hitstun (gravity owns vertical). DI (victim
       nudging trajectory) still pending.
-- [ ] **Active-frame windows** - narrow the hitbox to specific frames of the
-      attack anim instead of the whole animation.
-- [ ] **Shield / dodge / grab** - defensive options. Big, do after HUD + i-frames.
+- [x] **Active-frame windows** - hitbox live only on strike frames via
+      `attack_state` frame gating (`DEFAULT_ACTIVE`/per-move `active` Vector2i,
+      clamped to the anim's frame count). Edge-triggered activate = still one hit
+      per swing. Windup/recovery frames no longer hit.
+- [~] **Shield / dodge / grab** - dodge done: `dodge_state` (grounded, key L),
+      roll with direction / spot dodge without, `player.dodge_iframes` window
+      that `take_hit` respects, then recovery. Shield (hold-block) + grab still
+      pending — shield needs a meter + break-stun to not be infinite invuln.
 
 ### Camera & stage
 - [x] **Camera movement** - `scenes/levels/camera.gd` on the level's `Camera2D`.

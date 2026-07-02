@@ -1,8 +1,6 @@
 class_name SoldierSpecial
 extends CharacterSpecial
 
-# neutral/side: fire a projectile. up: recovery hop. down: none yet.
-
 const FIREBALL := preload("res://scenes/projectiles/fireball.tscn")
 
 func execute(player: Node, dir: String) -> bool:
@@ -12,6 +10,9 @@ func execute(player: Node, dir: String) -> bool:
 			return true
 		"up":
 			player.velocity = Vector2(player.velocity.x, player.jump_velocity * 1.4)
+			return true
+		"down":
+			melee(player, Vector2(8, 20), 10.0, -80.0, 45.0, 6.5)
 			return true
 		_:
 			return false

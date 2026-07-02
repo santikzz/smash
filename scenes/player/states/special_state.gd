@@ -1,8 +1,5 @@
 extends PlayerState
 
-# shared state. delegates to the character's CharacterSpecial, then locks for a
-# short recovery so momentum (e.g. up-special launch) plays out before neutral.
-
 const RECOVER: float = 0.3
 
 var _time: float = 0.0

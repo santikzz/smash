@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://p57vsign17di" path="res://scenes/player/states/hurt_state.gd" id="12_fm80t"]
 [ext_resource type="Script" uid="uid://btxgkbyar7juy" path="res://scenes/player/hitbox.gd" id="13_hbox"]
 [ext_resource type="Script" path="res://scenes/player/states/special_state.gd" id="14_spec"]
+[ext_resource type="Script" path="res://scenes/player/states/dodge_state.gd" id="15_dodge"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_je7p5"]
 atlas = ExtResource("2_h17s1")
@@ -303,6 +304,9 @@ script = ExtResource("9_duck")
 
 [node name="Special" type="Node" parent="StateMachine"]
 script = ExtResource("14_spec")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("15_dodge")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1024394561]
 position = Vector2(-2, 0)

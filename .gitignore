@@ -1,9 +1,15 @@
-# Godot 4+ specific ignores
 .godot/
 /android/
 /assets/sprites/raw
-
-# editor / save leftovers
 *.tmp
 .vscode/
 /*.md
+CLAUDE.md
+.env
+.venv
+*.pyd
+*.pyc
+*.vs
+/build/
+*.exe
+/temp/

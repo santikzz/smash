@@ -15,3 +15,6 @@ func is_attack_pressed() -> bool:
 
 func is_special_pressed() -> bool:
 	return Input.is_action_just_pressed("special")
+
+func is_dodge_pressed() -> bool:
+	return Input.is_action_just_pressed("dodge")

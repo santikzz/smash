@@ -2,34 +2,35 @@ extends CharacterBody2D
 
 enum InputSource { HUMAN, DUMMY }
 
-const HITSTUN_BASE: float = 0.24
+const HITSTUN_BASE       : float = 0.24
 const HITSTUN_PER_PERCENT: float = 0.006
-const HITLAG_BASE: float = 0.05
-const HITLAG_PER_DAMAGE: float = 0.008
-const INVULN_BLINK: float = 0.08
-const INVULN_GRACE: float = 0.5
+const HITLAG_BASE        : float = 0.05
+const HITLAG_PER_DAMAGE  : float = 0.008
+const INVULN_BLINK       : float = 0.08
+const INVULN_GRACE       : float = 0.5
 
-@export var speed: float = 150.0
-@export var jump_velocity: float = -300.0
-@export var max_jumps: int = 2
-@export var weight: float = 100.0
-@export var invuln_duration: float = 2.5
-@export var input_source: InputSource = InputSource.HUMAN
-@export var special: CharacterSpecial
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var state_machine: StateMachine = $StateMachine
-@onready var hitbox: Area2D = $Hitbox
-@onready var hitbox_shape: CollisionShape2D = $Hitbox/CollisionShape2D
-@onready var percent_label: Label = $PercentLabel
+@export  var speed          : float = 150.0
+@export  var jump_velocity  : float = -300.0
+@export  var max_jumps      : int = 2
+@export  var weight         : float = 100.0
+@export  var invuln_duration: float = 2.5
+@export  var input_source   : InputSource = InputSource.HUMAN
+@export  var special        : CharacterSpecial
+@onready var sprite         : AnimatedSprite2D = $AnimatedSprite2D
+@onready var state_machine  : StateMachine = $StateMachine
+@onready var hitbox         : Area2D = $Hitbox
+@onready var hitbox_shape   : CollisionShape2D = $Hitbox/CollisionShape2D
+@onready var percent_label  : Label = $PercentLabel
 
-var input: FighterInput
-var jumps_left: int = 0
-var _hitbox_pos: Vector2
+var input         : FighterInput
+var jumps_left    : int = 0
+var _hitbox_pos   : Vector2
 var damage_percent: float = 0.0
-var hitstun: float = 0.0
-var hitlag: float = 0.0
-var _invuln_time: float = 0.0
-var _ko_locked: bool = false
+var hitstun       : float = 0.0
+var hitlag        : float = 0.0
+var _invuln_time  : float = 0.0
+var dodge_iframes : float = 0.0
+var _ko_locked    : bool = false
 
 func _ready() -> void:
 	input = _make_input()
@@ -47,6 +48,8 @@ func _physics_process(delta: float) -> void:
 		jumps_left = max_jumps
 	apply_gravity(delta)
 	_tick_invuln(delta)
+	if dodge_iframes > 0.0:
+		dodge_iframes -= delta
 	state_machine.physics_update(delta)
 	move_and_slide()
 
@@ -99,7 +102,7 @@ func _make_input() -> FighterInput:
 			return FighterInput.new()
 
 func take_hit(amount: float, from: Vector2, angle_deg: float, kb_base: float, kb_scale: float) -> bool:
-	if _invuln_time > 0.0:
+	if _invuln_time > 0.0 or dodge_iframes > 0.0:
 		return false
 	damage_percent += amount
 	var power := (kb_base + damage_percent * kb_scale) * (100.0 / weight)

@@ -1,8 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" uid="uid://ci3tome6denlh" path="res://scenes/player/player.tscn" id="1"]
+[ext_resource type="Script" path="res://characters/specials/heavy_special.gd" id="2"]
+
+[sub_resource type="Resource" id="special"]
+script = ExtResource("2")
 
 [node name="Heavy" instance=ExtResource("1")]
+special = SubResource("special")
 speed = 110.0
 jump_velocity = -280.0
 weight = 135.0

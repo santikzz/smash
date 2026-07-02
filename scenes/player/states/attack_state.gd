@@ -1,8 +1,5 @@
 extends PlayerState
 
-# shared moveset, same for every character. pos is the hitbox offset in the
-# facing-right frame (negative x = behind, used by bair). angle is smash
-# convention: 0 = away, 90 = up, -90 = spike.
 const ATTACKS := {
 	"jab":   { "pos": Vector2(9, 14),   "damage": 6.0, "angle": 45.0,  "kb_base": 40.0, "kb_scale": 6.0 },
 	"ftilt": { "pos": Vector2(12, 8),   "damage": 8.0, "angle": 30.0,  "kb_base": 50.0, "kb_scale": 6.5 },
@@ -15,9 +12,6 @@ const ATTACKS := {
 	"dair":  { "pos": Vector2(4, 28),   "damage": 9.0, "angle": -90.0, "kb_base": 40.0, "kb_scale": 6.0 },
 }
 
-# hitbox is live only on these animation frames — windup before, recovery after.
-# per-move override with an "active" Vector2i in ATTACKS; clamped to the anim's
-# real frame count so short/placeholder anims still land a hit.
 const DEFAULT_ACTIVE := Vector2i(1, 2)
 
 var finished: bool = false
@@ -57,8 +51,6 @@ func physics_update(_delta: float) -> void:
 		return
 	state_machine.transition_to("idle")
 
-# edge-triggered so activate() (which clears the per-swing hit list) fires once
-# at the window start, not every frame — keeps it one hit per swing.
 func _set_hitbox(on: bool) -> void:
 	if on == _hitbox_on:
 		return

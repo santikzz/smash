@@ -1,8 +1,5 @@
 extends Control
 
-# add a character = drop its scene (characters/<name>.tscn) into the exported
-# `characters` array. the button label is the scene's root node name.
-
 @export var characters: Array[PackedScene] = []
 
 @onready var grid: HBoxContainer = $VBoxContainer/Grid
