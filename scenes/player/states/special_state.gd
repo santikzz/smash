@@ -9,8 +9,7 @@ var _time: float = 0.0
 
 func enter() -> void:
 	_time = RECOVER
-	var special: CharacterSpecial = player.stats.special if player.stats else null
-	if special == null or not special.execute(player, _dir()):
+	if player.special == null or not player.special.execute(player, _dir()):
 		_exit()
 
 func physics_update(delta: float) -> void:

@@ -1,0 +1,74 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bu4mvoix2uyul"]
+
+[ext_resource type="Texture2D" uid="uid://bi8xks30ufgyi" path="res://assets/sprites/characters/adventurer/spritesheet.png" id="1_8yvgc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_so8x7"]
+atlas = ExtResource("1_8yvgc")
+region = Rect2(0, 0, 50, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ncrto"]
+atlas = ExtResource("1_8yvgc")
+region = Rect2(50, 0, 50, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lri3i"]
+atlas = ExtResource("1_8yvgc")
+region = Rect2(100, 0, 50, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i0ufw"]
+atlas = ExtResource("1_8yvgc")
+region = Rect2(150, 0, 50, 37)
+
+[resource]
+animations = [{
+"frames": [],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"dead",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"duck",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_so8x7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ncrto")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lri3i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i0ufw")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"run",
+"speed": 5.0
+}]

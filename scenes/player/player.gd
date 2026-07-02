@@ -12,9 +12,10 @@ const INVULN_GRACE: float = 0.5
 @export var speed: float = 150.0
 @export var jump_velocity: float = -300.0
 @export var max_jumps: int = 2
+@export var weight: float = 100.0
 @export var invuln_duration: float = 2.5
 @export var input_source: InputSource = InputSource.HUMAN
-@export var stats: FighterStats
+@export var special: CharacterSpecial
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var state_machine: StateMachine = $StateMachine
 @onready var hitbox: Area2D = $Hitbox
@@ -23,7 +24,6 @@ const INVULN_GRACE: float = 0.5
 
 var input: FighterInput
 var jumps_left: int = 0
-var weight: float = 100.0
 var _hitbox_pos: Vector2
 var damage_percent: float = 0.0
 var hitstun: float = 0.0
@@ -34,20 +34,8 @@ var _ko_locked: bool = false
 func _ready() -> void:
 	input = _make_input()
 	_hitbox_pos = hitbox_shape.position
-	apply_stats()
 	_update_percent_label()
 	state_machine.setup(self)
-
-func apply_stats() -> void:
-	if stats == null:
-		return
-	speed = stats.speed
-	jump_velocity = stats.jump_velocity
-	max_jumps = stats.max_jumps
-	weight = stats.weight
-	sprite.modulate = stats.tint
-	if stats.frames:
-		sprite.sprite_frames = stats.frames
 
 func _physics_process(delta: float) -> void:
 	if hitlag > 0.0:

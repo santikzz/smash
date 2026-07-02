@@ -1,190 +1,171 @@
-# Creating a character
+# Creating a new character
 
-How to add a new fighter with its own spritesheet, stats, moveset, and special
-moves. No `player.gd` copying — the chassis is shared; a character is data plus
-(optionally) one small script for its specials.
+Every character **inherits** the base fighter scene. You never copy `player.gd`.
+You never edit resource files by hand. Everything happens in the editor, and you
+can see the character and preview its animations the whole time.
 
-## Mental model
+## How it works
 
-A fighter is one scene (`player.tscn`) driven by three layers:
+```
+scenes/player/player.tscn  +  player.gd     <- THE BASE. all movement, jumps,
+                                               attacks, knockback, states.
+                                               shared by every character.
+            |
+            |  "New Inherited Scene"
+            v
+characters/soldier.tscn                     <- a character. inherits everything
+characters/heavy.tscn                          from the base. only overrides
+characters/your_new_one.tscn                   what makes it different:
+                                               sprites, stats, special moves.
+```
 
-| Layer | What it is | Per character? |
-|-------|------------|----------------|
-| Chassis | `player.gd`, `player.tscn`, the state machine | Shared. Never duplicated. |
-| Stats | a `FighterStats` `.tres` (frames, tint, speed, moveset) | One `.tres` each. Data only. |
-| Specials | a `CharacterSpecial` subclass | Optional. ~30 lines. The only per-character code. |
+Fix a bug or add a mechanic in `player.gd` once — every character gets it,
+because they all run the same script. A character scene only stores its
+*differences* from the base.
 
-Change shared behavior once in `player.gd` and every character inherits it. A new
-character is a `.tres` file and, if it has specials, one script.
+- Basic attacks (J) are the same for everyone: the table at the top of
+  [attack_state.gd](../scenes/player/states/attack_state.gd) (`ATTACKS`).
+  Tweak a number there and it changes for all characters.
+- Special moves (K) are per-character: one small script each (step 4).
 
-## 1. Import the spritesheet
+## Step 1 — import the spritesheet
 
-Drop the sheet in `assets/sprites/characters/<name>/`. Godot imports it on focus.
-For pixel art, select the texture in the FileSystem dock and set
-Import > Filter to off, then Reimport, so it stays crisp.
+Put the sheet in `assets/sprites/characters/<name>/`. Click it in the FileSystem
+dock; in the Import tab set **Filter: Off** (pixel art stays crisp), then
+Reimport.
 
-## 2. Build the SpriteFrames
+## Step 2 — create the character scene
 
-The character's animations live in an external `SpriteFrames` resource so the
-chassis can swap them in at runtime (`player.apply_stats()`).
+1. Menu **Scene > New Inherited Scene**, pick `scenes/player/player.tscn`.
+2. Rename the root node to your character (right-click > Rename, e.g. `Adventurer`).
+   This name is what shows on the select screen and the HUD.
+3. **Ctrl+S**, save as `characters/adventurer.tscn`.
 
-1. FileSystem dock > right-click > New Resource > `SpriteFrames`.
-2. Save it as `characters/frames/<name>.tres`.
-3. Open it (double-click) to get the SpriteFrames panel at the bottom.
-4. Use "Add frames from Sprite Sheet" (the grid icon), set the horizontal /
-   vertical split to match the sheet, and select the frames for each animation.
+You now see the full fighter in the viewport — soldier art for now, with all
+nodes (StateMachine, Hitbox, etc.) inherited. Don't touch those.
 
-### Required animation names
+## Step 3 — give it its own animations
 
-The states call these exact names. A missing or misnamed one breaks that state.
+1. Select the **AnimatedSprite2D** node.
+2. In the Inspector, click the `Sprite Frames` value > **New SpriteFrames**.
+   (This replaces the inherited soldier frames — only for this character.)
+3. Click the `SpriteFrames` value again to open the animation panel at the bottom.
+4. For each animation: create it (the "Add Animation" icon, top-left of the
+   panel), then use **Add frames from Sprite Sheet** (the grid icon), set the
+   horizontal/vertical frame counts to match your sheet, and click the frames
+   that belong to that animation.
 
-| Animation | Loop | Notes |
-|-----------|------|-------|
-| `idle`  | on  | standing |
-| `run`   | on  | moving on ground |
-| `jump`  | off | rising (a single frame is fine) |
-| `fall`  | off | descending |
-| `attack`| off | all normals reuse this for now |
-| `hurt`  | off | knocked / in hitstun |
-| `duck`  | off | crouch |
-| `dead`  | off | played on elimination |
+You must create these exact names — the code plays them by name:
 
-Loop must be OFF on any one-shot animation the code waits on (`attack`, `hurt`).
-Loop ON there means `animation_finished` never fires and the state hangs.
+| name     | loop | notes                                       |
+|----------|------|---------------------------------------------|
+| `idle`   | ON   |                                             |
+| `run`    | ON   |                                             |
+| `jump`   | off  | one frame is fine                           |
+| `d_jump` | off  | double jump. optional — uses `jump` if missing |
+| `fall`   | off  |                                             |
+| `attack` | off  | used by every basic attack                  |
+| `hurt`   | off  |                                             |
+| `duck`   | off  |                                             |
+| `dead`   | off  |                                             |
 
-The source art must face RIGHT. `flip_h = true` is how the engine shows "facing
-left". If your art faces left, flip the frames when slicing.
+Rules that will bite you if ignored:
+- **Loop OFF on `attack` and `hurt`.** Loop ON means the "animation finished"
+  signal never fires and the character gets stuck mid-attack.
+- **Art must face RIGHT.** The code flips it for facing left.
 
-## 3. Create the FighterStats resource
+**Preview:** select an animation in the panel and press its ▶ button — it plays
+on your character in the viewport. This is the whole point of this setup.
 
-Duplicate `characters/soldier.tres` (right-click > Duplicate), rename it
-`characters/<name>.tres`, open it, and set:
+## Step 4 — set its stats
 
-| Field | Meaning |
-|-------|---------|
-| `display_name` | shown on the character-select button |
-| `icon` | optional portrait for the button |
-| `frames` | the `SpriteFrames` from step 2 |
-| `tint` | `Color.WHITE` if the art is already colored; a tint recolors it |
-| `speed` | horizontal run speed (px/s) |
-| `jump_velocity` | jump impulse; negative is up (e.g. `-300`) |
-| `max_jumps` | 2 gives a double jump |
-| `weight` | higher = harder to launch (knockback divides by weight) |
-| `moves` | the moveset dictionary (step 4) |
-| `special` | optional `CharacterSpecial` (step 5) |
+Select the **root node**. In the Inspector:
 
-## 4. Author the moveset
+| property        | meaning                                    |
+|-----------------|--------------------------------------------|
+| `speed`         | run speed (soldier: 150)                   |
+| `jump_velocity` | jump power, negative = up (soldier: -300)  |
+| `max_jumps`     | 2 = double jump                            |
+| `weight`        | heavier = harder to launch (soldier: 100)  |
 
-`moves` is a dictionary of move name to `MoveData`. Keys:
+Overridden values show a ↺ revert arrow — that's the inherited-scene system
+telling you "this differs from the base".
 
-- Ground: `jab`, `ftilt` (side), `utilt` (up), `dtilt` (down)
-- Air: `nair`, `fair` (forward), `bair` (back), `uair` (up), `dair` (down)
+If the new art is a different size than the soldier's, adjust the
+AnimatedSprite2D `scale` so it stands correctly on the ground.
 
-The engine picks the key from the aim axis and whether you are grounded (see
-`attack_state._pick_key`). Missing keys fall back to `jab` on the ground and
-`nair` in the air, so a partial moveset still works.
+## Step 5 — special moves (optional)
 
-Each `MoveData` (a sub-resource in the `.tres`):
+Specials are the K-button moves (neutral / side / up / down, picked by what
+you're holding). Each character gets one small script — this is the *only*
+per-character code.
 
-| Field | Meaning |
-|-------|---------|
-| `animation` | which animation to play (`"attack"` for now) |
-| `hitbox_pos` | hitbox offset in the facing-right frame. Negative x = behind the fighter (used by `bair`). |
-| `damage` | percent added on hit |
-| `angle` | launch direction, Smash convention: `0` = forward/away, `90` = straight up, `-90` = down spike |
-| `kb_base` | base knockback (constant push) |
-| `kb_scale` | knockback added per percent (this is what makes high-% launch) |
-
-`hitbox_pos` is tuned to the sprite's size, so re-check it for a larger or
-smaller character — the hitbox should sit on the visible swing. Read the numbers
-in `soldier.tres` as a starting point.
-
-## 5. Add special moves (optional)
-
-Specials are the four B-moves (`neutral`, `side`, `up`, `down`), triggered by the
-`special` key (K). They are the one place per-character code is justified — a
-projectile behaves nothing like a recovery or a counter.
-
-### 5a. Write the special script
-
-Create `characters/specials/<name>_special.gd` extending `CharacterSpecial` and
-override `execute`. Return `true` if a move actually fired (the state then locks
-briefly for recovery); return `false` to fall straight back to neutral.
+Create `characters/specials/adventurer_special.gd`:
 
 ```gdscript
-class_name HeavySpecial
+class_name AdventurerSpecial
 extends CharacterSpecial
 
 func execute(player: Node, dir: String) -> bool:
 	match dir:
-		"neutral":
-			# example: a lunging swing that reuses the attack anim + hitbox
-			player.aim_hitbox(Vector2(16, 6))
-			player.hitbox.configure(14.0, 30.0, 70.0, 8.0)
-			player.sprite.play("attack")
-			player.hitbox.activate()
-			return true
 		"up":
+			# recovery: a big boosted jump
 			player.velocity = Vector2(player.velocity.x, player.jump_velocity * 1.5)
 			return true
 		_:
 			return false
 ```
 
-What you can reach through `player`:
+Return `true` when a move fired; `false` falls back to idle (nothing happens).
 
-- `player.velocity`, `player.jump_velocity`, `player.speed` — movement
-- `player.sprite` — the `AnimatedSprite2D` (`play`, `flip_h`)
-- `player.hitbox`, `player.aim_hitbox(pos)`, `player.hitbox.configure(...)` — melee
-- `player.get_parent()` — the level, for adding projectiles
-- `player.is_on_floor()` — grounded check
+Then assign it: select the character scene's root node > Inspector > `Special`
+slot > **New AdventurerSpecial**. Done.
 
-`dir` is `neutral`, `side`, `up`, or `down`, resolved from the aim axis at the
-moment of the press.
+For a working example with a projectile, read
+[soldier_special.gd](../characters/specials/soldier_special.gd) (neutral/side =
+fireball, up = recovery hop) and
+[fireball.gd](../scenes/projectiles/fireball.gd). Copy `fireball.tscn` as a
+template for your own projectiles.
 
-### 5b. Assign it
-
-Open `characters/<name>.tres`, set the `special` field to a new resource of your
-`CharacterSpecial` subclass (in the Inspector: `special` > New <YourSpecial>).
-See `soldier.tres` for the wiring.
-
-### 5c. Projectiles
-
-For a projectile special, instantiate a scene and add it to the level. Copy
-`scenes/projectiles/fireball.tscn` as a template. A projectile deals damage by
-calling the victim's `take_hit`:
+Useful things `player` gives you inside `execute`:
 
 ```gdscript
-target.take_hit(damage, global_position, launch_angle, kb_base, kb_scale)
+player.velocity                    # push the character around
+player.sprite.play("attack")       # play an animation
+player.sprite.flip_h               # true = facing left
+player.is_on_floor()               # grounded?
+player.aim_hitbox(Vector2(12, 6))  # place the melee hitbox
+player.hitbox.configure(damage, angle, kb_base, kb_scale)
+player.hitbox.activate()           # turn it on (auto-off when the special ends)
+player.get_parent().add_child(x)   # drop a projectile into the level
 ```
 
-Pass the projectile's `global_position` as the second argument — `take_hit` uses
-it to decide which way to launch the victim. Skip the shooter so it doesn't hit
-its own owner (fireball tracks `_shooter`).
+## Step 6 — add it to the select screen
 
-## 6. Register in character select
+Open `scenes/ui/character_select.tscn`, select the root node, and in the
+Inspector add your `characters/adventurer.tscn` to the **Characters** array.
+The button appears automatically, labeled with the root node's name.
 
-Open `scenes/ui/character_select.tscn`, select the root, and add your `.tres` to
-the exported `characters` array. That is all — the select screen builds a button
-per entry. For a quick test without the menu, drop the `.tres` on a player
-instance's `stats` export in `level_01.tscn`.
+## Step 7 — test
 
-## 7. Reload and test
+Run the game (F5) > Start > pick your character. Check:
 
-After adding scripts or resources with new `class_name`s, run Project > Reload
-Current Project. A single parse error anywhere makes every `class_name` fail to
-register and produces a flood of misleading "could not find type" errors — look
-for one real syntax error, not many.
+- [ ] every animation plays (walk, jump, fall, attack, get hit, duck)
+- [ ] attacks connect (the shared hitboxes assume a roughly soldier-sized
+      sprite — if your character is much bigger, say so and we'll scale them)
+- [ ] specials fire (K, up+K)
 
-Then play: move, attack (J), and special (K). Check that every animation plays,
-the hitbox lines up with the swing, and specials fire in each direction.
+If the editor shows type errors after adding a script: **Project > Reload
+Current Project**. One syntax error anywhere breaks all class registrations
+with misleading errors — find the one real error first.
 
-## Checklist
+## Cheat sheet
 
-- [ ] Spritesheet imported, filter off for pixel art
-- [ ] `SpriteFrames` with all required animations, correct loop flags, facing right
-- [ ] `FighterStats` `.tres` with `frames`, stats, and `moves`
-- [ ] `hitbox_pos` re-tuned to the new sprite size
-- [ ] (optional) `CharacterSpecial` subclass assigned to `special`
-- [ ] Added to the character-select `characters` array
-- [ ] Project reloaded, all animations and moves verified in play
+| I want to...                        | Go to...                                        |
+|-------------------------------------|-------------------------------------------------|
+| change how EVERYONE moves/fights    | `scenes/player/player.gd` + states              |
+| tune basic attack damage/knockback  | `ATTACKS` table in `attack_state.gd`            |
+| change one character's art/anims    | that character's scene > AnimatedSprite2D       |
+| change one character's stats        | that character's scene > root node Inspector    |
+| change one character's specials     | `characters/specials/<name>_special.gd`         |
+| add a character to the roster       | `character_select.tscn` > Characters array      |

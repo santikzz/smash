@@ -1,5 +1,20 @@
 extends PlayerState
 
+# shared moveset, same for every character. pos is the hitbox offset in the
+# facing-right frame (negative x = behind, used by bair). angle is smash
+# convention: 0 = away, 90 = up, -90 = spike.
+const ATTACKS := {
+	"jab":   { "pos": Vector2(9, 14),   "damage": 6.0, "angle": 45.0,  "kb_base": 40.0, "kb_scale": 6.0 },
+	"ftilt": { "pos": Vector2(12, 8),   "damage": 8.0, "angle": 30.0,  "kb_base": 50.0, "kb_scale": 6.5 },
+	"utilt": { "pos": Vector2(3, -4),   "damage": 7.0, "angle": 80.0,  "kb_base": 40.0, "kb_scale": 6.0 },
+	"dtilt": { "pos": Vector2(10, 24),  "damage": 5.0, "angle": 20.0,  "kb_base": 40.0, "kb_scale": 6.0 },
+	"nair":  { "pos": Vector2(9, 14),   "damage": 6.0, "angle": 45.0,  "kb_base": 40.0, "kb_scale": 6.0 },
+	"fair":  { "pos": Vector2(11, 8),   "damage": 7.0, "angle": 40.0,  "kb_base": 48.0, "kb_scale": 6.5 },
+	"bair":  { "pos": Vector2(-11, 8),  "damage": 8.0, "angle": 35.0,  "kb_base": 55.0, "kb_scale": 7.0 },
+	"uair":  { "pos": Vector2(3, -4),   "damage": 7.0, "angle": 90.0,  "kb_base": 40.0, "kb_scale": 6.0 },
+	"dair":  { "pos": Vector2(4, 28),   "damage": 9.0, "angle": -90.0, "kb_base": 40.0, "kb_scale": 6.0 },
+}
+
 var finished: bool = false
 
 func enter() -> void:
@@ -7,13 +22,10 @@ func enter() -> void:
 	var grounded := player.is_on_floor()
 	if grounded:
 		player.velocity.x = 0
-	var move := _pick_move(grounded)
-	if move == null:
-		state_machine.transition_to("idle" if grounded else "fall")
-		return
-	player.aim_hitbox(move.hitbox_pos)
+	var move: Dictionary = ATTACKS[_pick_key(grounded)]
+	player.aim_hitbox(move.pos)
 	player.hitbox.configure(move.damage, move.angle, move.kb_base, move.kb_scale)
-	player.sprite.play(move.animation)
+	player.sprite.play("attack")
 	player.hitbox.activate()
 	player.sprite.animation_finished.connect(_on_finished, CONNECT_ONE_SHOT)
 
@@ -28,17 +40,6 @@ func physics_update(_delta: float) -> void:
 		state_machine.transition_to("run")
 		return
 	state_machine.transition_to("idle")
-
-func _pick_move(grounded: bool) -> MoveData:
-	if player.stats == null:
-		return null
-	var moves: Dictionary = player.stats.moves
-	var key := _pick_key(grounded)
-	if moves.has(key):
-		return moves[key]
-	# fall back to the neutral option so partial movesets still swing
-	var neutral := "jab" if grounded else "nair"
-	return moves.get(neutral)
 
 func _pick_key(grounded: bool) -> String:
 	var vertical: float = player.input.get_vertical_axis()

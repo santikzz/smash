@@ -56,19 +56,21 @@ feature is built and stable.
       `change_scene_to_file` into the level. Decide where match config (stocks)
       is chosen.
 - [x] **Pause menu** + match results screen (winner from `match_over`).
-- [x] **Char select + a real 2nd character** — data-driven now. `FighterStats`
-      (.tres) holds skin/tint/speed/jump/max_jumps/weight + a `moves` dict of
-      `MoveData`. States stay generic and read from `player.stats`. Full ground+
-      air moveset resolver in `attack_state` (jab/ftilt/utilt/dtilt +
-      nair/fair/bair/uair/dair; bair uses a negative hitbox x = behind, enabled
-      by the signed `_orient_hitbox` in `player.gd`). `characters/soldier.tres`
-      = baseline (identical to old feel), `characters/heavy.tres` = placeholder
-      2nd char (reuses soldier art, red tint, slower/heavier). `character_select`
-      scene picks P1 → `MatchConfig` autoload → applied in `level_01`. Add a
-      character = author a `.tres` + drop it in the select scene's `characters`
-      array. NEXT: specials (`neutral/side/up/down B`) via a `special` input +
-      `special_state` delegating to an optional per-character script — the one
-      place per-character code is justified. Also: P2 picking, per-move anims.
+- [x] **Char select + characters as inherited scenes** — REWORKED 2026-07: the
+      `FighterStats`/`MoveData` .tres system was removed (no editor preview,
+      opaque). Now each character = an inherited scene of `player.tscn` in
+      `characters/<name>.tscn` overriding SpriteFrames/stats/`special` in the
+      Inspector; basic attacks are the shared `ATTACKS` table in `attack_state`;
+      full moveset resolver (jab/ftilt/utilt/dtilt + nair/fair/bair/uair/dair,
+      bair = negative hitbox x via signed `_orient_hitbox`). `character_select`
+      carries a `PackedScene` → `MatchConfig.p1_character` → swapped in by
+      `level_01._swap_fighter()`. Authoring guide: `docs/creating-characters.md`.
+      Still open: P2 picking, per-move anims, adventurer SpriteFrames.
+- [x] **Specials (B moves)** — `special` input (K) + `special_state` (shared
+      dispatcher, 0.3s recover, deactivates hitbox on exit) delegating to
+      `player.special` (a `CharacterSpecial` subclass — the one place
+      per-character code is justified). Soldier: neutral/side = fireball
+      projectile (`scenes/projectiles/fireball.tscn`), up = recovery hop.
 
 ### Platform / integration
 - [ ] **Steam (Spacewar appid 480) integration** — via GodotSteam (GDExtension)

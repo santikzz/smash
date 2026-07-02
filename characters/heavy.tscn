@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" uid="uid://ci3tome6denlh" path="res://scenes/player/player.tscn" id="1"]
+
+[node name="Heavy" instance=ExtResource("1")]
+speed = 110.0
+jump_velocity = -280.0
+weight = 135.0
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+modulate = Color(1, 0.5, 0.5, 1)

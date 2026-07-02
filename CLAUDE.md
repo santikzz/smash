@@ -79,6 +79,14 @@ vfx/                 # one_shot_vfx.gd + hit_spark/ko_blast (Vfx autoload spawns
 
 projectiles/         # fireball.tscn/.gd — special-move projectiles
 
+characters/            # NOT under scenes/ — the playable roster
+
+soldier.tscn / heavy.tscn  # inherited scenes of player.tscn (see below)
+
+   specials/            # <name>_special.gd — per-character CharacterSpecial subclass
+
+frames/              # external SpriteFrames, e.g. adventurer.tres (WIP)
+
 levels/
 
 level_01.tscn / .gd  # stage + registers fighters with GameManager
@@ -115,10 +123,23 @@ without touching fighter logic.
 - `player.gd` picks the brain in `_ready()` via an exported `InputSource` enum
   (HUMAN / DUMMY), set per-instance in the Inspector.
 
-There is intentionally **NO character/hero base class yet**. Per-fighter
-differences (weight, speed, jump, moveset, sprites) will eventually live in a
-stats Resource (.tres) + animations, not an inheritance tower. We'll build the
-shared chassis only once there's a real second character to generalize from.
+### Characters = inherited scenes (NOT a .tres data system)
+Each character is an **inherited scene** of `player.tscn` living in
+`characters/<name>.tscn` (soldier, heavy). The scene overrides only what
+differs: the AnimatedSprite2D's SpriteFrames (its art/anims), exported stats
+on the root (`speed`, `jump_velocity`, `max_jumps`, `weight`), and the
+`special` slot (a `CharacterSpecial` subclass resource — the ONLY
+per-character code, `characters/specials/<name>_special.gd`). The script is
+always `player.gd`, inherited, never copied. Basic attacks are SHARED — the
+`ATTACKS` const table in `attack_state.gd`; specials (K) are per-character
+via `special_state.gd` delegating to `player.special.execute(player, dir)`.
+Levels place character scenes (`characters/soldier.tscn`), not `player.tscn`;
+char select carries a `PackedScene` through `MatchConfig.p1_character` and
+`level_01._swap_fighter()` instances it over the placeholder.
+IMPORTANT: a `FighterStats`/`MoveData` .tres data system was tried and
+REMOVED (2026-07) — the user rejected it (no editor preview, opaque text
+files). Do not reintroduce it; extend the inherited-scene pattern instead.
+Full authoring walkthrough: `docs/creating-characters.md`.
 
 ### State machine
 Behavior is a finite state machine, one node per state under a `StateMachine`
@@ -167,11 +188,12 @@ node on the fighter.
   not animation-driven — this is what locks you out and enables combos. The
   attack animation `speed` is tuned so the attacker recovers before low-%
   hitstun ends (the combo window).
-- **Moveset** is data in `attack_state.ATTACKS`: 6 variants chosen by aim axis
-  (`get_vertical_axis()`) + grounded/air — neutral/up/down tilts and nair/uair/
-  dair(spike). Each entry = hitbox pos + launch angle + damage. One animation
-  for now; swap real art per move later. Grounded attacks zero horizontal
-  velocity; aerials keep momentum (drift).
+- **Moveset** is the `ATTACKS` const table in `attack_state.gd`, SHARED by all
+  characters: 9 variants chosen by aim axis (`get_vertical_axis()`) + move axis
+  + grounded/air — jab/ftilt/utilt/dtilt and nair/fair/bair/uair/dair (bair =
+  negative hitbox x, behind). Each entry = hitbox pos + damage + launch angle +
+  kb_base/kb_scale. One animation for now; swap real art per move later.
+  Grounded attacks zero horizontal velocity; aerials keep momentum (drift).
 
 ### Match flow (blast zones + stocks)
 - **GameManager** (autoload, `scenes/autoload/game_manager.gd`): owns stocks + spawn
@@ -200,11 +222,13 @@ detect a body crossing.
 
 ## Animations (AnimatedSprite2D SpriteFrames)
 - Loop ON: `idle`, `run`.
-- Loop OFF: `attack`, `hurt`, `dead`, `fall`, `duck`, and any one-shot you wait
-  on with `animation_finished` (loop-on here = the signal never fires = state
-  hangs). `fall`/`duck` don't wait on the signal, so their loop flag is cosmetic
-  (they play once and hold the last frame).
-- `jump` is a single placeholder frame (no jump art in the pack).
+- Loop OFF: `attack`, `hurt`, `dead`, `fall`, `duck`, `jump`, `d_jump`, and any
+  one-shot you wait on with `animation_finished` (loop-on here = the signal
+  never fires = state hangs). `fall`/`duck` don't wait on the signal, so their
+  loop flag is cosmetic (they play once and hold the last frame).
+- `d_jump` plays on the air jump (`jump_state` picks it when not on the floor);
+  falls back to `jump` if a character's SpriteFrames doesn't have it. Base
+  frames currently reuse the jump art at higher speed — placeholder.
 - Source art faces RIGHT by default → `flip_h = true` means facing left.
 
 ## Known gotchas (have bitten us already)
@@ -228,7 +252,8 @@ detect a body crossing.
 4. [done] Directional attacks (tilts + aerials), attack priority from any state.
 5. [done] Blast zones + stocks + respawn + winner check (GameManager autoload).
 6. [next] See `milestones.md` — stock HUD, i-frames, camera, menu, Steam, etc.
-7. Stats Resource per character + a real 2nd character.
+7. [done] Characters as inherited scenes + specials (`docs/creating-characters.md`).
+   Still open: a real 2nd character's art (adventurer sheet imported, frames pending).
 8. Local multiplayer (device/keyboard split), then networked multiplayer.
 
 See **`milestones.md`** for the live backlog and the handoff notes.

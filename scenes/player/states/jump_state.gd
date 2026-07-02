@@ -1,7 +1,10 @@
 extends PlayerState
 
 func enter() -> void:
-	player.sprite.play("jump")
+	var anim := "jump"
+	if not player.is_on_floor() and player.sprite.sprite_frames.has_animation("d_jump"):
+		anim = "d_jump"
+	player.sprite.play(anim)
 	player.jump()
 
 func physics_update(_delta: float) -> void:

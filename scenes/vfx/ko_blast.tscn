@@ -1,9 +1,91 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://6pctysk5ysgd"]
 
-[ext_resource type="Script" path="res://scenes/vfx/one_shot_vfx.gd" id="1"]
+[ext_resource type="Script" uid="uid://3hib7lyt1hj4" path="res://scenes/vfx/one_shot_vfx.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://jn6chnjhcuv" path="res://assets/sprites/fx/fire_effect_2.png" id="1_3hxqj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xvkmp"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8j06j"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kc67m"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e70br"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ja6mr"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s1y11"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ed5c2"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmxly"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i7uv1"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cgevo"]
+atlas = ExtResource("1_3hxqj")
+region = Rect2(96, 32, 32, 32)
 
 [sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xvkmp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8j06j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kc67m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e70br")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ja6mr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s1y11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ed5c2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmxly")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i7uv1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cgevo")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 18.0
+}]
 
-[node name="KoBlast" type="AnimatedSprite2D"]
+[node name="KoBlast" type="AnimatedSprite2D" unique_id=1322545562]
+texture_filter = 1
+position = Vector2(-3.7499962, -1481.5)
+scale = Vector2(2.390625, 11.40625)
 sprite_frames = SubResource("frames")
+frame = 9
+frame_progress = 1.0
 script = ExtResource("1")
