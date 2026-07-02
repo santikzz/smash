@@ -15,24 +15,40 @@ const ATTACKS := {
 	"dair":  { "pos": Vector2(4, 28),   "damage": 9.0, "angle": -90.0, "kb_base": 40.0, "kb_scale": 6.0 },
 }
 
+# hitbox is live only on these animation frames — windup before, recovery after.
+# per-move override with an "active" Vector2i in ATTACKS; clamped to the anim's
+# real frame count so short/placeholder anims still land a hit.
+const DEFAULT_ACTIVE := Vector2i(1, 2)
+
 var finished: bool = false
+var _hitbox_on: bool = false
+var _active_from: int = 0
+var _active_to: int = 0
 
 func enter() -> void:
 	finished = false
+	_hitbox_on = false
 	var grounded := player.is_on_floor()
 	if grounded:
 		player.velocity.x = 0
 	var move: Dictionary = ATTACKS[_pick_key(grounded)]
 	player.aim_hitbox(move.pos)
 	player.hitbox.configure(move.damage, move.angle, move.kb_base, move.kb_scale)
+	var last := player.sprite.sprite_frames.get_frame_count("attack") - 1
+	var window: Vector2i = move.get("active", DEFAULT_ACTIVE)
+	_active_from = mini(window.x, last)
+	_active_to = mini(window.y, last)
+	player.hitbox.deactivate()
 	player.sprite.play("attack")
-	player.hitbox.activate()
+	player.sprite.frame = 0
 	player.sprite.animation_finished.connect(_on_finished, CONNECT_ONE_SHOT)
 
 func physics_update(_delta: float) -> void:
 	if not finished:
+		var f := player.sprite.frame
+		_set_hitbox(f >= _active_from and f <= _active_to)
 		return
-	player.hitbox.deactivate()
+	_set_hitbox(false)
 	if not player.is_on_floor():
 		state_machine.transition_to("fall")
 		return
@@ -40,6 +56,17 @@ func physics_update(_delta: float) -> void:
 		state_machine.transition_to("run")
 		return
 	state_machine.transition_to("idle")
+
+# edge-triggered so activate() (which clears the per-swing hit list) fires once
+# at the window start, not every frame — keeps it one hit per swing.
+func _set_hitbox(on: bool) -> void:
+	if on == _hitbox_on:
+		return
+	_hitbox_on = on
+	if on:
+		player.hitbox.activate()
+	else:
+		player.hitbox.deactivate()
 
 func _pick_key(grounded: bool) -> String:
 	var vertical: float = player.input.get_vertical_axis()

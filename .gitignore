@@ -6,3 +6,4 @@
 # editor / save leftovers
 *.tmp
 .vscode/
+/*.md
