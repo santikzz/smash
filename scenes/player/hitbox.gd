@@ -1,5 +1,7 @@
 extends Area2D
 
+const HIT_SPARK := preload("res://scenes/vfx/hit_spark.tscn")
+
 @export var damage: float = 6.0
 @export var knockback_base: float = 40.0
 @export var knockback_scale: float = 6.0
@@ -38,5 +40,6 @@ func _try_hit(hurtbox: Area2D) -> void:
 	if target.has_method("take_hit"):
 		_already_hit.append(target)
 		if target.take_hit(damage, global_position, launch_angle, knockback_base, knockback_scale):
+			Vfx.spawn(HIT_SPARK, target.global_position)
 			if owner.has_method("apply_hitlag"):
 				owner.apply_hitlag(damage)

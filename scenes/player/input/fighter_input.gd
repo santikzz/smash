@@ -12,3 +12,6 @@ func is_jump_pressed() -> bool:
 
 func is_attack_pressed() -> bool:
 	return false
+
+func is_special_pressed() -> bool:
+	return false

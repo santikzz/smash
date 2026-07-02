@@ -7,6 +7,9 @@ func physics_update(_delta: float) -> void:
 	if not player.is_on_floor():
 		state_machine.transition_to("fall")
 		return
+	if player.input.is_special_pressed():
+		state_machine.transition_to("special")
+		return
 	if player.input.is_attack_pressed():
 		state_machine.transition_to("attack")
 		return

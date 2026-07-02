@@ -2,12 +2,12 @@
 
 [ext_resource type="Texture2D" uid="uid://ctub6k0q2ytlp" path="res://assets/sprites/tiles/Tileset.png" id="1_2djvx"]
 [ext_resource type="PackedScene" uid="uid://ci3tome6denlh" path="res://scenes/player/player.tscn" id="2_i2aat"]
-[ext_resource type="Texture2D" uid="uid://0tf87cqcq7dc" path="res://assets/sprites/background.jpg" id="2_qdh5e"]
+[ext_resource type="Texture2D" uid="uid://cab0o4yec1l1c" path="res://assets/sprites/backgrounds/dev.jpg" id="2_kfebt"]
 [ext_resource type="Script" uid="uid://4i55i0j3jsm1" path="res://scenes/levels/level_01.gd" id="3_lvl"]
 [ext_resource type="Script" uid="uid://ivwdfgdj5tqv" path="res://scenes/levels/blast_zone.gd" id="4_blast"]
 [ext_resource type="Script" uid="uid://d1o2ce7tc1y4b" path="res://scenes/levels/camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" uid="uid://dpm4xk2n8v6qa" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
-[ext_resource type="PackedScene" uid="uid://den4sx7p2v9ka" path="res://scenes/ui/end_screen.tscn" id="7_end"]
+[ext_resource type="PackedScene" uid="uid://den4sx7p2waka" path="res://scenes/ui/end_screen.tscn" id="7_end"]
 [ext_resource type="Resource" path="res://characters/soldier.tres" id="8_soldier"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uvc87"]
@@ -289,7 +289,7 @@ script = ExtResource("3_lvl")
 [node name="Background" type="Sprite2D" parent="." unique_id=1322509924]
 position = Vector2(671, 476)
 scale = Vector2(0.8725613, 0.86562514)
-texture = ExtResource("2_qdh5e")
+texture = ExtResource("2_kfebt")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1694235008]
 tile_map_data = PackedByteArray("AAAfACMAAAAAAAAAAAAgACMAAAAAAAAAAAAhACMAAAAAAAAAAAAiACMAAAAAAAAAAAAjACMAAAAAAAAAAAAkACMAAAAAAAAAAAAlACMAAAAAAAAAAAAmACMAAAAAAAAAAAAnACMAAAAAAAAAAAAoACMAAAAAAAAAAAApACMAAAAAAAAAAAAqACMAAAAAAAAAAAArACMAAAAAAAAAAAAsACMAAAAAAAAAAAAtACMAAAAAAAAAAAAuACMAAAAAAAAAAAAvACMAAAAAAAAAAAAwACMAAAAAAAAAAAAxACMAAAAAAAAAAAAyACMAAAAAAAAAAAAzACMAAAAAAAAAAAAeACMAAAAAAAAAAAAhABwAAAAAAAAAAAAiABwAAAAAAAAAAAAjABwAAAAAAAAAAAAkABwAAAAAAAAAAAAwABwAAAAAAAAAAAAvABwAAAAAAAAAAAAuABwAAAAAAAAAAAAtABwAAAAAAAAAAAAdAB4AAAAAAAAAAAAcAB4AAAAAAAAAAAAbAB4AAAAAAAAAAAAaAB4AAAAAAAAAAAA0AB4AAAAAAAAAAAA1AB4AAAAAAAAAAAA2AB4AAAAAAAAAAAA3AB4AAAAAAAAAAAA=")
@@ -302,7 +302,7 @@ script = ExtResource("5_cam")
 
 [node name="PauseMenu" parent="." unique_id=1013618383 instance=ExtResource("6_pause")]
 
-[node name="EndScreen" parent="." instance=ExtResource("7_end")]
+[node name="EndScreen" parent="." unique_id=1675023575 instance=ExtResource("7_end")]
 
 [node name="Player" parent="." unique_id=645514394 instance=ExtResource("2_i2aat")]
 position = Vector2(552, 537)

@@ -15,3 +15,6 @@ extends Resource
 
 # move name -> MoveData. keys: jab, ftilt, utilt, dtilt, nair, fair, bair, uair, dair.
 @export var moves: Dictionary = {}
+
+# optional per-character special moves (neutral/side/up/down). null = none.
+@export var special: CharacterSpecial

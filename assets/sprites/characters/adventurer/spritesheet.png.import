@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfl372kvownui"
-path="res://.godot/imported/spritesheet.png-3cd8eed0614676bbc39948f13c20fe4e.ctex"
+uid="uid://bi8xks30ufgyi"
+path="res://.godot/imported/spritesheet.png-c9d3396c90ef4095826c2a2e0c147963.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/soldier_1/spritesheet.png"
-dest_files=["res://.godot/imported/spritesheet.png-3cd8eed0614676bbc39948f13c20fe4e.ctex"]
+source_file="res://assets/sprites/characters/adventurer/spritesheet.png"
+dest_files=["res://.godot/imported/spritesheet.png-c9d3396c90ef4095826c2a2e0c147963.ctex"]
 
 [params]
 

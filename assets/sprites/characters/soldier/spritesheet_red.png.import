@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0tf87cqcq7dc"
-path="res://.godot/imported/background.jpg-09a9b3dd577528ecdb77a533b7627836.ctex"
+uid="uid://c887uhe148x2i"
+path="res://.godot/imported/spritesheet_red.png-a3f54b76b6cd9c4b94dc341303ed9d4b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/background.jpg"
-dest_files=["res://.godot/imported/background.jpg-09a9b3dd577528ecdb77a533b7627836.ctex"]
+source_file="res://assets/sprites/characters/soldier/spritesheet_red.png"
+dest_files=["res://.godot/imported/spritesheet_red.png-a3f54b76b6cd9c4b94dc341303ed9d4b.ctex"]
 
 [params]
 

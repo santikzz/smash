@@ -68,7 +68,16 @@ attack_state.gd
 
       duck_state.gd
 
-game_manager.gd       # autoload: stocks, spawns, KO/respawn/winner
+      special_state.gd   # delegates B-moves to the character's CharacterSpecial
+
+autoload/
+
+game_manager.gd    # autoload: stocks, spawns, KO/respawn/winner
+   match_config.gd    # autoload: chosen character + stocks -> level
+
+vfx/                 # one_shot_vfx.gd + hit_spark/ko_blast (Vfx autoload spawns them)
+
+projectiles/         # fireball.tscn/.gd — special-move projectiles
 
 levels/
 
@@ -80,7 +89,7 @@ assets/
 
 sprites/
 
-   soldier_1/           # per-animation sprite strips (Idle, Run, Attack,
+   characters/soldier/  # per-animation sprite strips (Idle, Run, Attack,
 
                      # Hurt, Dead, Walk, Grenade, Recharge, Shot_1/2,
 
@@ -89,6 +98,8 @@ sprites/
 # placeholder sliced from Idle.
 
 tiles/               # Tileset.png atlas (16x16 tiles) + individual tiles
+
+fx/                  # hit/impact effect sheets (fire_effect_*, etc.)
 
 ## Core architecture
 
@@ -163,7 +174,7 @@ node on the fighter.
   velocity; aerials keep momentum (drift).
 
 ### Match flow (blast zones + stocks)
-- **GameManager** (autoload, `scenes/game_manager.gd`): owns stocks + spawn
+- **GameManager** (autoload, `scenes/autoload/game_manager.gd`): owns stocks + spawn
   point per fighter. `register(fighter, stocks)` captures spawn; `on_ko(fighter)`
   decrements → `respawn()` if stocks remain, else `eliminate()` + winner check.
   Emits `match_over(winner)`. Match state lives here, NOT on fighters.

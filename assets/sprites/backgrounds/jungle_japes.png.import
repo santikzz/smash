@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c887uhe148x2i"
-path="res://.godot/imported/spritesheet_red.png-46d87859660b04956ac7056df2bd8115.ctex"
+uid="uid://d0ytkxeh7wri1"
+path="res://.godot/imported/jungle_japes.png-6cafcd02b8bf0806212a0d4240b8ce44.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/soldier_1/spritesheet_red.png"
-dest_files=["res://.godot/imported/spritesheet_red.png-46d87859660b04956ac7056df2bd8115.ctex"]
+source_file="res://assets/sprites/backgrounds/jungle_japes.png"
+dest_files=["res://.godot/imported/jungle_japes.png-6cafcd02b8bf0806212a0d4240b8ce44.ctex"]
 
 [params]
 
